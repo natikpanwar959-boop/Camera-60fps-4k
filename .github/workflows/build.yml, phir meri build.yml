@@ -1,0 +1,26 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unzip project if it was uploaded as a zip
+        run: |
+          if [ -f Cam4K.zip ]; then unzip -oq Cam4K.zip && cp -a Cam4K/. . && rm -rf Cam4K; fi
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+          cache-disabled: true
+      - run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Cam4K-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
